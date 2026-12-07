@@ -110,9 +110,6 @@ analyzer:
 }
 
 class _ExperimentsTest extends DartdocTestBase {
-  @override
-  String get libraryName => 'experiments_test';
-
-  @override
-  List<String> get experiments => const [];
+  _ExperimentsTest()
+      : super(libraryName: 'experiments_test', experiments: const []);
 }

@@ -215,8 +215,6 @@ class C {}
     });
   });
 
-  // TODO(srawlins): Migrate to test_reflective_loader tests.
-
   test('A named library', () async {
     var packageMetaProvider = testPackageMetaProvider;
 
@@ -357,11 +355,11 @@ A doc comment.
 }
 
 class _LibrariesInAdditionalPackageTest extends DartdocTestBase {
-  @override
-  String get libraryName => 'libraries';
-
-  @override
-  Map<String, String> get pubDependencyPaths => const {'two': './vendor/two'};
+  _LibrariesInAdditionalPackageTest()
+      : super(
+          libraryName: 'libraries',
+          pubDependencyPaths: const {'two': './vendor/two'},
+        );
 
   /// Boots up a package with an additional dependency package inside.
   ///
