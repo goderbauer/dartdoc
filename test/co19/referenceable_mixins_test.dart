@@ -21,11 +21,13 @@ void main() {
   // in a doc comment is resolved to the mixin `M` and rendered as a link to the
   // documentation page of the mixin.
   group('ReferenceableMixinsTest', () {
-    late _ReferenceableMixinsTest testBase;
+    late Co19TestBase testBase;
+    late String linkToM;
 
     setUp(() async {
-      testBase = _ReferenceableMixinsTest();
+      testBase = Co19TestBase();
       await testBase.setUp();
+      linkToM = '<a href="${testBase.linkPrefix}/M-mixin.html">M</a>';
     });
 
     // Check that a mixin can be referenced from its own doc comment.
@@ -35,7 +37,7 @@ void main() {
 mixin M {}
 ''');
       expect(library.mixins.named('M').documentationAsHtml,
-          '<p>Reference to ${testBase._linkToM}.</p>');
+          '<p>Reference to $linkToM.</p>');
     });
 
     // Check that mixins with the `base` modifier and with `on` and `implements`
@@ -70,11 +72,7 @@ mixin M<T extends num, R> {}
 void f() {}
 ''');
       expect(library.functions.named('f').documentationAsHtml,
-          '<p>Reference to ${testBase._linkToM}.</p>');
+          '<p>Reference to $linkToM.</p>');
     });
   });
-}
-
-class _ReferenceableMixinsTest extends Co19TestBase {
-  String get _linkToM => '<a href="$linkPrefix/M-mixin.html">M</a>';
 }

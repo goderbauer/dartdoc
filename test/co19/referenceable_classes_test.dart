@@ -22,11 +22,13 @@ void main() {
   // `[C]` in a doc comment is resolved to the class `C` and rendered as a link
   // to the documentation page of the class.
   group('ReferenceableClassesTest', () {
-    late _ReferenceableClassesTest testBase;
+    late Co19TestBase testBase;
+    late String linkToC;
 
     setUp(() async {
-      testBase = _ReferenceableClassesTest();
+      testBase = Co19TestBase();
       await testBase.setUp();
+      linkToC = '<a href="${testBase.linkPrefix}/C-class.html">C</a>';
     });
 
     // Check that a class can be referenced from the doc comment of a library.
@@ -37,8 +39,7 @@ library co19;
 
 class C {}
 ''');
-      expect(library.documentationAsHtml,
-          '<p>Reference to ${testBase._linkToC}.</p>');
+      expect(library.documentationAsHtml, '<p>Reference to $linkToC.</p>');
     });
 
     // Check that a class can be referenced from its own doc comment.
@@ -48,7 +49,7 @@ class C {}
 class C {}
 ''');
       expect(library.classes.named('C').documentationAsHtml,
-          '<p>Reference to ${testBase._linkToC}.</p>');
+          '<p>Reference to $linkToC.</p>');
     });
 
     // Check that a class can be referenced from the doc comments of other
@@ -75,7 +76,7 @@ extension Ext on int {}
 /// Reference to [C].
 extension type ET(int _) {}
 ''');
-      var expected = '<p>Reference to ${testBase._linkToC}.</p>';
+      var expected = '<p>Reference to $linkToC.</p>';
       expect(library.classes.named('A').documentationAsHtml, expected);
       expect(library.mixins.named('M').documentationAsHtml, expected);
       expect(library.classes.named('MC').documentationAsHtml, expected);
@@ -98,7 +99,7 @@ typedef T2 = void Function(int);
 /// Reference to [C].
 typedef T3 = (int, {String s});
 ''');
-      var expected = '<p>Reference to ${testBase._linkToC}.</p>';
+      var expected = '<p>Reference to $linkToC.</p>';
       expect(library.typedefs.named('T1').documentationAsHtml, expected);
       expect(library.typedefs.named('T2').documentationAsHtml, expected);
       expect(library.typedefs.named('T3').documentationAsHtml, expected);
@@ -117,7 +118,7 @@ class C {}
 typedef void T(int x);
 ''', libraryPreamble: '// @dart=3.15');
       expect(library.typedefs.named('T').documentationAsHtml,
-          '<p>Reference to ${testBase._linkToC}.</p>');
+          '<p>Reference to $linkToC.</p>');
     });
 
     // Check that a class can be referenced from the doc comments of top-level
@@ -141,7 +142,7 @@ int get g => 0;
 /// Reference to [C].
 set s(int _) {}
 ''');
-      var expected = '<p>Reference to ${testBase._linkToC}.</p>';
+      var expected = '<p>Reference to $linkToC.</p>';
       expect(library.functions.named('f').documentationAsHtml, expected);
       expect(library.properties.named('v').documentationAsHtml, expected);
       expect(library.constants.named('c').documentationAsHtml, expected);
@@ -187,7 +188,7 @@ class A {
   set setter(int _) {}
 }
 ''');
-      var expected = '<p>Reference to ${testBase._linkToC}.</p>';
+      var expected = '<p>Reference to $linkToC.</p>';
       var a = library.classes.named('A');
       expect(a.constructors.named('A.new').documentationAsHtml, expected);
       expect(a.constructors.named('A.named').documentationAsHtml, expected);
@@ -237,7 +238,7 @@ extension type ET(int _) {
   void m() {}
 }
 ''');
-      var expected = '<p>Reference to ${testBase._linkToC}.</p>';
+      var expected = '<p>Reference to $linkToC.</p>';
       expect(
           library.mixins
               .named('M')
@@ -294,7 +295,7 @@ extension type ET(int x) {
   this;
 }
 ''');
-      var expected = '<p>Reference to ${testBase._linkToC}.</p>';
+      var expected = '<p>Reference to $linkToC.</p>';
       expect(
           library.classes
               .named('A')
@@ -342,7 +343,7 @@ void f() {}
 class C {}
 ''');
       expect(library.functions.named('f').documentationAsHtml,
-          '<p>Reference to ${testBase._linkToC}.</p>');
+          '<p>Reference to $linkToC.</p>');
     });
 
     // Check that classes with class modifiers can be referenced.
@@ -381,7 +382,7 @@ class C<T extends num, R> {}
 void f() {}
 ''');
       expect(library.functions.named('f').documentationAsHtml,
-          '<p>Reference to ${testBase._linkToC}.</p>');
+          '<p>Reference to $linkToC.</p>');
     });
 
     // Check that a class declared in the `dart:core` library can be referenced.
@@ -490,8 +491,4 @@ void f() {}
           '<a href="${testBase.placeholder}other/C-class.html">p.C</a>.</p>');
     });
   });
-}
-
-class _ReferenceableClassesTest extends Co19TestBase {
-  String get _linkToC => '<a href="$linkPrefix/C-class.html">C</a>';
 }

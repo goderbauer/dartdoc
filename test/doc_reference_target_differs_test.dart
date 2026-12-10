@@ -14,10 +14,10 @@ void main() {
   // when dartdoc and the analyzer resolve a doc comment reference to different
   // elements.
   group('DocReferenceTargetDiffersTest', () {
-    late _DocReferenceTargetDiffersTest testBase;
+    late DartdocTestBase testBase;
 
     setUp(() async {
-      testBase = _DocReferenceTargetDiffersTest();
+      testBase = DartdocTestBase(libraryName: 'target');
       await testBase.setUp();
     });
 
@@ -52,15 +52,13 @@ class B extends A {
       // Dartdoc re-resolves the inherited comment in `B`, linking `B.parse`; the
       // analyzer resolved `[parse]` where the comment was written, to `A.parse`.
       expect(bProcess.documentationAsHtml, contains('B/parse.html'));
-      expect(
-          testBase._hasDiffersWarning(
-              bProcess, '[parse] links to target.B.parse'),
+      expect(_hasDiffersWarning(bProcess, '[parse] links to target.B.parse'),
           isTrue);
-      expect(testBase._hasDiffersWarning(bProcess, 'A.parse'), isTrue);
+      expect(_hasDiffersWarning(bProcess, 'A.parse'), isTrue);
       // At the definition site both agree.
       var aProcess =
           library.classes.named('A').instanceMethods.named('process');
-      expect(testBase._hasDiffersWarning(aProcess, 'parse'), isFalse);
+      expect(_hasDiffersWarning(aProcess, 'parse'), isFalse);
     });
 
     test('test_inheritedDocumentation_overriddenMember_warns', () async {
@@ -82,8 +80,7 @@ class B extends A {
 ''');
       var bM = library.classes.named('B').instanceMethods.named('m');
       expect(bM.documentationAsHtml, contains('B/other.html'));
-      expect(testBase._hasDiffersWarning(bM, '[other] links to target.B.other'),
-          isTrue);
+      expect(_hasDiffersWarning(bM, '[other] links to target.B.other'), isTrue);
     });
 
     test('test_inheritedDocumentation_inheritedMember_doesNotWarn', () async {
@@ -104,7 +101,7 @@ class B extends A {
       // `B.other` is inherited, not overridden, so it is the same element as
       // `A.other`.
       expect(bM.documentationAsHtml, contains('other.html'));
-      expect(testBase._hasDiffersWarning(bM, 'other'), isFalse);
+      expect(_hasDiffersWarning(bM, 'other'), isFalse);
     });
 
     test('test_sameTarget_doesNotWarn', () async {
@@ -116,7 +113,7 @@ int x = 0;
 ''');
       var x = library.properties.named('x');
       expect(x.documentationAsHtml, contains('<a href='));
-      expect(testBase._hasDiffersWarning(x, 'Other'), isFalse);
+      expect(_hasDiffersWarning(x, 'Other'), isFalse);
     });
 
     test('test_fieldAndGetter_doesNotWarn', () async {
@@ -135,8 +132,8 @@ class C {
       // the field. Both are normalized to the same element.
       expect(m.documentationAsHtml, contains('field.html'));
       expect(m.documentationAsHtml, contains('getter.html'));
-      expect(testBase._hasDiffersWarning(m, 'field'), isFalse);
-      expect(testBase._hasDiffersWarning(m, 'getter'), isFalse);
+      expect(_hasDiffersWarning(m, 'field'), isFalse);
+      expect(_hasDiffersWarning(m, 'getter'), isFalse);
     });
 
     test('test_inheritedDocumentation_inheritedGetter_doesNotWarn', () async {
@@ -158,7 +155,7 @@ class B extends A {
       // children of `B`, linking the synthetic field of the inherited getter;
       // the analyzer resolved `[getter]` to the getter itself.
       expect(bM.documentationAsHtml, contains('getter.html'));
-      expect(testBase._hasDiffersWarning(bM, 'getter'), isFalse);
+      expect(_hasDiffersWarning(bM, 'getter'), isFalse);
     });
 
     test('test_memberOfGenericSupertype_doesNotWarn', () async {
@@ -177,8 +174,8 @@ class Sub extends Base<int> {}
       // copies of the declarations in `Base<T>`; dartdoc links the declarations.
       expect(sub.documentationAsHtml, contains('value.html'));
       expect(sub.documentationAsHtml, contains('run.html'));
-      expect(testBase._hasDiffersWarning(sub, 'value'), isFalse);
-      expect(testBase._hasDiffersWarning(sub, 'run'), isFalse);
+      expect(_hasDiffersWarning(sub, 'value'), isFalse);
+      expect(_hasDiffersWarning(sub, 'run'), isFalse);
     });
 
     test('test_docImportPrefix_doesNotWarn', () async {
@@ -194,7 +191,7 @@ int x = 0;
       // The analyzer resolves `[async]` to the prefix, dartdoc links the
       // library; both are normalized to the library.
       expect(x.documentationAsHtml, contains('<a href='));
-      expect(testBase._hasDiffersWarning(x, 'async'), isFalse);
+      expect(_hasDiffersWarning(x, 'async'), isFalse);
     });
 
     test('test_unscoped_doesNotWarn', () async {
@@ -209,7 +206,7 @@ int x = 0;
       // The analyzer did not resolve the reference at all; that is the
       // `unscoped-doc-reference` case, not this one.
       expect(x.documentationAsHtml, contains('<a href='));
-      expect(testBase._hasDiffersWarning(x, 'Other'), isFalse);
+      expect(_hasDiffersWarning(x, 'Other'), isFalse);
       expect(
         x.packageGraph.packageWarningCounter
             .hasWarning(x, PackageWarning.unscopedDocReference, 'Other'),
@@ -219,10 +216,6 @@ int x = 0;
   });
 }
 
-class _DocReferenceTargetDiffersTest extends DartdocTestBase {
-  _DocReferenceTargetDiffersTest() : super(libraryName: 'target');
-
-  bool _hasDiffersWarning(Warnable warnable, String reference) =>
-      warnable.packageGraph.packageWarningCounter.hasWarning(
-          warnable, PackageWarning.docReferenceTargetDiffers, reference);
-}
+bool _hasDiffersWarning(Warnable warnable, String reference) => warnable
+    .packageGraph.packageWarningCounter
+    .hasWarning(warnable, PackageWarning.docReferenceTargetDiffers, reference);

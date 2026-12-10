@@ -10,15 +10,48 @@ import 'src/utils.dart' as utils;
 
 void main() {
   group('ExampleDirectiveTest', () {
-    late _ExampleDirectiveTest testBase;
+    late DocumentationCommentTestBase testBase;
 
     setUp(() async {
-      testBase = _ExampleDirectiveTest();
+      testBase = DocumentationCommentTestBase();
       await testBase.setUp();
     });
 
+    void writeFile(String path, String content) {
+      var pathParts = path.split('/');
+      var currentFolder = testBase.projectRoot;
+      for (var i = 0; i < pathParts.length - 1; i++) {
+        if (pathParts[i].isEmpty) continue;
+        currentFolder = currentFolder.getFolder(pathParts[i]);
+      }
+      currentFolder.getFile(pathParts.last).writeAsStringSync(content);
+    }
+
+    Future<void> bootPackage(String comment,
+        {Map<String, String> files = const {},
+        String libraryPath = 'lib/a.dart'}) async {
+      testBase.projectRoot =
+          utils.writePackage(testBase.packageName, testBase.resourceProvider);
+      var pathContext = testBase.resourceProvider.pathContext;
+
+      for (var MapEntry(key: path, value: content) in files.entries) {
+        writeFile(path, content);
+      }
+
+      writeFile(libraryPath, '$comment\nlibrary;');
+
+      testBase.packageGraph = await utils.bootBasicPackage(
+          testBase.projectRoot.path, testBase.packageMetaProvider);
+
+      var expectedPath = pathContext
+          .normalize(pathContext.join(testBase.projectRoot.path, libraryPath));
+      testBase.libraryModel = testBase.packageGraph.defaultPackage.libraries
+          .firstWhere(
+              (l) => pathContext.normalize(l.sourceFileName) == expectedPath);
+    }
+
     test('test_processesExampleDirective', () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
 /// Text.
 ///
 /// {@example /examples/hello.dart}
@@ -42,7 +75,7 @@ End text.'''));
     });
 
     test('test_processesExampleDirective_noExtension_noLang', () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
 /// {@example /examples/hello}
 ''', files: {
         'examples/hello': 'hello world',
@@ -58,7 +91,7 @@ hello world
     });
 
     test('test_processesExampleDirective_withLang', () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
 /// {@example /examples/hello.txt lang=text}
 ''', files: {
         'examples/hello.txt': 'hello world',
@@ -74,7 +107,7 @@ hello world
     });
 
     test('test_processesExampleDirective_withIndentKeep', () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
 /// {@example /examples/hello.dart indent=keep}
 ''', files: {
         'examples/hello.dart': '  void main() {\n    print("hello");\n  }',
@@ -92,7 +125,7 @@ hello world
     });
 
     test('test_processesExampleDirective_inline_ignored', () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
 /// This is an inline {@example /examples/hello.dart} directive.
 ''', files: {
         'examples/hello.dart': 'void main() => print("hello");',
@@ -107,7 +140,7 @@ This is an inline {@example /examples/hello.dart} directive.'''));
     });
 
     test('test_processesExampleDirective_withIndentStrip', () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
 /// {@example /examples/hello.dart indent=strip}
 ''', files: {
         'examples/hello.dart': '  void main() {\n    print("hello");\n  }',
@@ -126,7 +159,7 @@ void main() {
 
     test('test_processesExampleDirective_withIndentStrip_mixedWhitespace',
         () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
 /// {@example /examples/hello.dart indent=strip}
 ''', files: {
         'examples/hello.dart': '  space\n\ttab\n  space',
@@ -148,7 +181,7 @@ void main() {
     });
 
     test('test_exampleDirective_missingFile', () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
 /// {@example /examples/non_existent.dart}
 ''');
 
@@ -162,7 +195,7 @@ void main() {
     });
 
     test('test_exampleDirective_missingFilePath', () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
 /// {@example}
 ''');
 
@@ -176,7 +209,7 @@ void main() {
     });
 
     test('test_exampleDirective_extraPositionalArguments', () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
 /// {@example /examples/hello.dart extra1 extra2}
 ''', files: {
         'examples/hello.dart': 'void main() {}',
@@ -194,7 +227,7 @@ void main() {
     });
 
     test('test_processesExampleDirective_region_noRegionSpecified', () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
 /// {@example /examples/hello.dart}
 ''', files: {
         'examples/hello.dart': '''
@@ -227,7 +260,7 @@ void main() {
     });
 
     test('test_processesExampleDirective_region_extractsOuterRegion', () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
     /// {@example /examples/hello.dart#main}
     ''', files: {
         'examples/hello.dart': '''
@@ -256,7 +289,7 @@ void main() {
 
     test('test_processesExampleDirective_region_extractsNestedRegion',
         () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
     /// {@example /examples/hello.dart#hello}
     ''', files: {
         'examples/hello.dart': '''
@@ -284,7 +317,7 @@ print('hello world');
 
     test('test_processesExampleDirective_region_multipleSequentialRegions',
         () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
     /// {@example /examples/hello.dart#first} 
     /// 
     /// {@example /examples/hello.dart#second}
@@ -312,7 +345,7 @@ int b = 2;
     });
 
     test('test_processesExampleDirective_region_notFound', () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
     /// {@example /examples/hello.dart#non_existent_region} ''', files: {
         'examples/hello.dart': '''
   // #region main 
@@ -333,7 +366,7 @@ int b = 2;
     });
 
     test('test_processesExampleDirective_region_emptyFragment', () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
 /// {@example /examples/hello.dart#}
 ''', files: {
         'examples/hello.dart': '''
@@ -367,7 +400,7 @@ void main() {
     });
 
     test('test_processesExampleDirective_region_empty', () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
     /// {@example /examples/hello.dart#empty_target} ''', files: {
         'examples/hello.dart': '''
           // #region main 
@@ -384,7 +417,7 @@ void main() {
     });
 
     test('test_processesExampleDirective_region_unmatchedEndRegion', () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
     /// {@example /examples/hello.dart#main} ''', files: {
         'examples/hello.dart': '''
 // #region main
@@ -414,7 +447,7 @@ void main() {}
     });
 
     test('test_processesExampleDirective_region_unclosedRegion', () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
     /// {@example /examples/hello.dart#main} ''', files: {
         'examples/hello.dart': '''
 // #region main
@@ -447,7 +480,7 @@ void main() {
 
     test('test_processesExampleDirective_region_mismatchedEndRegionName',
         () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
     /// {@example /examples/hello.dart#outer} ''', files: {
         'examples/hello.dart': '''
 // #region outer
@@ -482,7 +515,7 @@ var c = 3;
 
     test('test_processesExampleDirective_region_unknownEndRegionName',
         () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
     /// {@example /examples/hello.dart#outer} ''', files: {
         'examples/hello.dart': '''
 // #region outer
@@ -509,7 +542,7 @@ var a = 1;
 
     test('test_processesExampleDirective_region_languageAgnosticMarkers',
         () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
     /// {@example /examples/hello.dart#main} ''', files: {
         'examples/hello.dart': '''
 #region main
@@ -540,7 +573,7 @@ void main() {
     });
 
     test('test_processesExampleDirective_contentContainsCodeFence', () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
 /// {@example /examples/snippet.md}
 ///
 /// End text.
@@ -573,7 +606,7 @@ End text.'''));
 
     test('test_processesExampleDirective_contentContainsLongerCodeFence',
         () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
 /// {@example /examples/nested.md}
 ''', files: {
         'examples/nested.md': '''
@@ -599,7 +632,7 @@ var x = 1;
 
     test('test_processesExampleDirective_contentContainsInlineBackticks',
         () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
 /// {@example /examples/inline.md}
 ''', files: {
         'examples/inline.md': 'Pass the `--flag` option, or ``` to fence.',
@@ -617,7 +650,7 @@ Pass the `--flag` option, or ``` to fence.
     });
 
     test('test_exampleDirective_langWithBacktick', () async {
-      await testBase._bootPackage('''
+      await bootPackage('''
 /// {@example /examples/hello.dart lang=da`rt}
 ''', files: {
         'examples/hello.dart': 'void main() {}',
@@ -638,37 +671,4 @@ void main() {}
 ```'''));
     });
   });
-}
-
-class _ExampleDirectiveTest extends DocumentationCommentTestBase {
-  Future<void> _bootPackage(String comment,
-      {Map<String, String> files = const {},
-      String libraryPath = 'lib/a.dart'}) async {
-    projectRoot = utils.writePackage(packageName, resourceProvider);
-    var pathContext = resourceProvider.pathContext;
-
-    for (var MapEntry(key: path, value: content) in files.entries) {
-      _writeFile(path, content);
-    }
-
-    _writeFile(libraryPath, '$comment\nlibrary;');
-
-    packageGraph =
-        await utils.bootBasicPackage(projectRoot.path, packageMetaProvider);
-
-    var expectedPath =
-        pathContext.normalize(pathContext.join(projectRoot.path, libraryPath));
-    libraryModel = packageGraph.defaultPackage.libraries.firstWhere(
-        (l) => pathContext.normalize(l.sourceFileName) == expectedPath);
-  }
-
-  void _writeFile(String path, String content) {
-    var pathParts = path.split('/');
-    var currentFolder = projectRoot;
-    for (var i = 0; i < pathParts.length - 1; i++) {
-      if (pathParts[i].isEmpty) continue;
-      currentFolder = currentFolder.getFolder(pathParts[i]);
-    }
-    currentFolder.getFile(pathParts.last).writeAsStringSync(content);
-  }
 }

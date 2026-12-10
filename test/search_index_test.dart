@@ -16,15 +16,58 @@ import 'src/utils.dart';
 void main() {
   if (recordsAllowed) {
     group('SearchIndexTest', () {
-      late _SearchIndexTest testBase;
+      late DartdocTestBase testBase;
 
       setUp(() async {
-        testBase = _SearchIndexTest();
+        testBase = DartdocTestBase(
+          libraryName: 'index_json',
+          // We need the "unreachable" SDK libraries in order to include the
+          // non-"core" ones like 'dart:io'.
+          skipUnreachableSdkLibraries: false,
+        );
         await testBase.setUp();
       });
 
+      // Returns the JSON-decoded text of the search index which is generated
+      // with the elements from `libraryContent`.
+      //
+      // Specify `actAsFlutter: true` to auto-include dependencies, and to
+      // specify a package order with "flutter" and "Dart".
+      Future<List<Map<String, dynamic>>> jsonIndexForPackageWithLibrary(
+        String libraryContent, {
+        bool actAsFlutter = false,
+      }) async {
+        var library = await testBase.bootPackageWithLibrary(
+          libraryContent,
+          additionalArguments:
+              actAsFlutter ? const ['--auto-include-dependencies'] : const [],
+        );
+        var libraries = [
+          library,
+          if (actAsFlutter)
+            ...library.packageGraph.libraries
+                .where((l) => l.name.startsWith('dart:')),
+        ];
+        // TODO(srawlins): `Library.allModelElements` is not a great fit for
+        // this test, because we can only calculate the `href` properties of
+        // canonical, documented elements. But this filter gets us approximately
+        // what we want.
+        var elements = libraries.expand((library) => library.allModelElements
+            .whereDocumentedIn(library)
+            .where((e) => e is! TypeParameter)
+            .where((e) => e is ContainerMember
+                ? e.enclosingElement.canonicalLibrary != null
+                : e.canonicalLibrary != null));
+        var text = generateSearchIndexJson(
+          elements,
+          packageOrder: actAsFlutter ? const ['flutter', 'Dart'] : const [],
+          pretty: false,
+        );
+        return (jsonDecode(text) as List).cast<Map<String, dynamic>>();
+      }
+
       test('test_class', () async {
-        var jsonIndex = await testBase.jsonIndexForPackageWithLibrary('''
+        var jsonIndex = await jsonIndexForPackageWithLibrary('''
 /// A class.
 class C {}
 ''');
@@ -44,7 +87,7 @@ class C {}
       });
 
       test('test_library', () async {
-        var jsonIndex = await testBase.jsonIndexForPackageWithLibrary('''
+        var jsonIndex = await jsonIndexForPackageWithLibrary('''
 /// A library.
 library;
 ''');
@@ -57,7 +100,7 @@ library;
       });
 
       test('test_method', () async {
-        var jsonIndex = await testBase.jsonIndexForPackageWithLibrary('''
+        var jsonIndex = await jsonIndexForPackageWithLibrary('''
 class C {
   /// A method.
   void m() {}
@@ -79,7 +122,7 @@ class C {
       });
 
       test('test_overriddenMethod', () async {
-        var jsonIndex = await testBase.jsonIndexForPackageWithLibrary('''
+        var jsonIndex = await jsonIndexForPackageWithLibrary('''
 class C {
   void m() {}
 }
@@ -105,7 +148,7 @@ class D extends C {
       });
 
       test('test_sdkPackageRank_core', () async {
-        var jsonIndex = await testBase.jsonIndexForPackageWithLibrary(
+        var jsonIndex = await jsonIndexForPackageWithLibrary(
           actAsFlutter: true,
           '''
 /// A library.
@@ -119,7 +162,7 @@ library;
       });
 
       test('test_sdkPackageRank_nonCore', () async {
-        var jsonIndex = await testBase.jsonIndexForPackageWithLibrary(
+        var jsonIndex = await jsonIndexForPackageWithLibrary(
           actAsFlutter: true,
           '''
 /// A library.
@@ -132,53 +175,6 @@ library;
         expect(classItem['packageRank'], equals(15));
       });
     });
-  }
-}
-
-class _SearchIndexTest extends DartdocTestBase {
-  _SearchIndexTest()
-      : super(
-          libraryName: 'index_json',
-          // We need the "unreachable" SDK libraries in order to include the
-          // non-"core" ones like 'dart:io'.
-          skipUnreachableSdkLibraries: false,
-        );
-
-  /// Returns the JSON-decoded text of the search index which is generated with
-  /// the elements from [libraryContent].
-  ///
-  /// Specify `actAsFlutter: true` to auto-include dependencies, and to specify
-  /// a package order with "flutter" and "Dart".
-  Future<List<Map<String, dynamic>>> jsonIndexForPackageWithLibrary(
-    String libraryContent, {
-    bool actAsFlutter = false,
-  }) async {
-    var library = await bootPackageWithLibrary(
-      libraryContent,
-      additionalArguments:
-          actAsFlutter ? const ['--auto-include-dependencies'] : const [],
-    );
-    var libraries = [
-      library,
-      if (actAsFlutter)
-        ...library.packageGraph.libraries
-            .where((l) => l.name.startsWith('dart:')),
-    ];
-    // TODO(srawlins): `Library.allModelElements` is not a great fit for this
-    // test, because we can only calculate the `href` properties of canonical,
-    // documented elements. But this filter gets us approximately what we want.
-    var elements = libraries.expand((library) => library.allModelElements
-        .whereDocumentedIn(library)
-        .where((e) => e is! TypeParameter)
-        .where((e) => e is ContainerMember
-            ? e.enclosingElement.canonicalLibrary != null
-            : e.canonicalLibrary != null));
-    var text = generateSearchIndexJson(
-      elements,
-      packageOrder: actAsFlutter ? const ['flutter', 'Dart'] : const [],
-      pretty: false,
-    );
-    return (jsonDecode(text) as List).cast<Map<String, dynamic>>();
   }
 }
 

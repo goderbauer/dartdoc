@@ -9,12 +9,15 @@ import 'documentation_comment_test_base.dart';
 
 void main() {
   group('DocumentationCommentTest', () {
-    late _DocumentationCommentTest testBase;
+    late DocumentationCommentTestBase testBase;
 
     setUp(() async {
-      testBase = _DocumentationCommentTest();
+      testBase = DocumentationCommentTestBase();
       await testBase.setUp();
     });
+
+    Matcher hasInvalidParameterWarning(String message) =>
+        testBase.hasWarning(PackageWarning.invalidParameter, message);
 
     test('test_removesTripleSlashes', () async {
       await testBase.writePackageWithCommentedLibrary('''
@@ -391,7 +394,7 @@ Line 2
 
       expect(
         testBase.libraryModel,
-        testBase.hasInvalidParameterWarning(
+        hasInvalidParameterWarning(
             'Invalid @animation directive, "{@animation 100 '
             'http://host/path/to/video.mp4 id=barHerderAnimation}"\n'
             'Animation directives must be of the form "{@animation WIDTH '
@@ -410,7 +413,7 @@ Line 2
 
       expect(
         testBase.libraryModel,
-        testBase.hasInvalidParameterWarning(
+        hasInvalidParameterWarning(
             'Invalid @animation directive, "{@animation 100 200 300 400 '
             'http://host/path/to/video.mp4 id=barHerderAnimation}"\n'
             'Animation directives must be of the form "{@animation WIDTH '
@@ -430,8 +433,7 @@ Line 2
 
       expect(
         testBase.libraryModel,
-        testBase.hasInvalidParameterWarning(
-            'An animation has a non-unique identifier, '
+        hasInvalidParameterWarning('An animation has a non-unique identifier, '
             '"barHerderAnimation". Animation identifiers must be unique.'),
       );
     });
@@ -447,7 +449,7 @@ Line 2
 
       expect(
         testBase.libraryModel,
-        testBase.hasInvalidParameterWarning(
+        hasInvalidParameterWarning(
             'An animation has an invalid identifier, "not-valid". The '
             'identifier can only contain letters, numbers and underscores, and '
             'must not begin with a number.'),
@@ -465,7 +467,7 @@ Line 2
 
       expect(
         testBase.libraryModel,
-        testBase.hasInvalidParameterWarning(
+        hasInvalidParameterWarning(
             'An animation has an invalid width (barHerderAnimation), '
             '"100px". The width must be an integer.'),
       );
@@ -482,7 +484,7 @@ Line 2
 
       expect(
         testBase.libraryModel,
-        testBase.hasInvalidParameterWarning(
+        hasInvalidParameterWarning(
             'An animation has an invalid height (barHerderAnimation), '
             '"200px". The height must be an integer.'),
       );
@@ -499,7 +501,7 @@ Line 2
 
       expect(
         testBase.libraryModel,
-        testBase.hasInvalidParameterWarning(
+        hasInvalidParameterWarning(
             'The {@animation ...} directive was called with invalid '
             'parameters. FormatException: Could not find an option named'),
       );
@@ -718,7 +720,7 @@ Text.
 
       expect(
         testBase.libraryModel,
-        testBase.hasInvalidParameterWarning('Invalid @youtube directive, '
+        hasInvalidParameterWarning('Invalid @youtube directive, '
             '"{@youtube 100 https://www.youtube.com/watch?v=oHg5SJYRHA0}"\n'
             'YouTube directives must be of the form '
             '"{@youtube WIDTH HEIGHT URL}"'),
@@ -731,7 +733,7 @@ Text.
 
       expect(
         testBase.libraryModel,
-        testBase.hasInvalidParameterWarning('Invalid @youtube directive, '
+        hasInvalidParameterWarning('Invalid @youtube directive, '
             '"{@youtube 100 200 300 https://www.youtube.com/watch?v=oHg5SJYRHA0}"\n'
             'YouTube directives must be of the form '
             '"{@youtube WIDTH HEIGHT URL}"'),
@@ -744,7 +746,7 @@ Text.
 
       expect(
         testBase.libraryModel,
-        testBase.hasInvalidParameterWarning(
+        hasInvalidParameterWarning(
             'A @youtube directive has an invalid width, "100px". '
             'The width must be a positive integer.'),
       );
@@ -756,7 +758,7 @@ Text.
 
       expect(
         testBase.libraryModel,
-        testBase.hasInvalidParameterWarning(
+        hasInvalidParameterWarning(
             'The {@youtube ...} directive was called with invalid '
             'parameters. FormatException: Could not find an option with '
             'short name "-1".'),
@@ -769,7 +771,7 @@ Text.
 
       expect(
         testBase.libraryModel,
-        testBase.hasInvalidParameterWarning(
+        hasInvalidParameterWarning(
             'A @youtube directive has an invalid height, "200px". The height '
             'must be a positive integer.'),
       );
@@ -781,7 +783,7 @@ Text.
 
       expect(
         testBase.libraryModel,
-        testBase.hasInvalidParameterWarning(
+        hasInvalidParameterWarning(
             'The {@youtube ...} directive was called with invalid '
             'parameters. FormatException: Could not find an option with '
             'short name "-2".'),
@@ -794,8 +796,7 @@ Text.
 
       expect(
         testBase.libraryModel,
-        testBase.hasInvalidParameterWarning(
-            'A @youtube directive has an invalid URL: '
+        hasInvalidParameterWarning('A @youtube directive has an invalid URL: '
             '"https://www.not-youtube.com/watch?v=oHg5SJYRHA0". Supported '
             'YouTube URLs have the following format: '
             'https://www.youtube.com/watch?v=oHg5SJYRHA0.'),
@@ -808,8 +809,7 @@ Text.
 
       expect(
         testBase.libraryModel,
-        testBase.hasInvalidParameterWarning(
-            'A @youtube directive has an invalid URL: '
+        hasInvalidParameterWarning('A @youtube directive has an invalid URL: '
             '"https://www.not-youtube.com/watch?v=oHg5SJYRHA0&a=1". '
             'Supported YouTube URLs have the following format: '
             'https://www.youtube.com/watch?v=oHg5SJYRHA0.'),
@@ -818,9 +818,4 @@ Text.
 
     // TODO(srawlins): More unit tests: @tool.
   });
-}
-
-class _DocumentationCommentTest extends DocumentationCommentTestBase {
-  Matcher hasInvalidParameterWarning(String message) =>
-      hasWarning(PackageWarning.invalidParameter, message);
 }

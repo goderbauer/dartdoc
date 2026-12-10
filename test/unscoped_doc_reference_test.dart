@@ -13,10 +13,10 @@ void main() {
   // Tests for [PackageWarning.unscopedDocReference], which is reported when
   // dartdoc resolves a doc comment reference that the analyzer does not.
   group('UnscopedDocReferenceTest', () {
-    late _UnscopedDocReferenceTest testBase;
+    late DartdocTestBase testBase;
 
     setUp(() async {
-      testBase = _UnscopedDocReferenceTest();
+      testBase = DartdocTestBase(libraryName: 'unscoped');
       await testBase.setUp();
     });
 
@@ -40,7 +40,7 @@ int x = 0;
       var x = library.properties.named('x');
       // Dartdoc still links the reference through its package-wide lookup.
       expect(x.documentationAsHtml, contains('<a href='));
-      expect(testBase._hasUnscopedWarning(x, 'Other'), isTrue);
+      expect(_hasUnscopedWarning(x, 'Other'), isTrue);
     });
 
     test('test_parameterOfOtherMember_warns', () async {
@@ -52,7 +52,7 @@ class C {
 ''');
       var c = library.classes.named('C');
       expect(c.documentationAsHtml, isNotEmpty);
-      expect(testBase._hasUnscopedWarning(c, 'value'), isTrue);
+      expect(_hasUnscopedWarning(c, 'value'), isTrue);
     });
 
     test('test_inScope_doesNotWarn', () async {
@@ -64,7 +64,7 @@ int x = 0;
 ''');
       var x = library.properties.named('x');
       expect(x.documentationAsHtml, contains('<a href='));
-      expect(testBase._hasUnscopedWarning(x, 'Other'), isFalse);
+      expect(_hasUnscopedWarning(x, 'Other'), isFalse);
     });
 
     test('test_docImported_doesNotWarn', () async {
@@ -78,7 +78,7 @@ int x = 0;
       );
       var x = library.properties.named('x');
       expect(x.documentationAsHtml, contains('<a href='));
-      expect(testBase._hasUnscopedWarning(x, 'Other'), isFalse);
+      expect(_hasUnscopedWarning(x, 'Other'), isFalse);
     });
 
     test('test_unresolved_doesNotWarn', () async {
@@ -88,7 +88,7 @@ int x = 0;
 ''');
       var x = library.properties.named('x');
       expect(x.documentationAsHtml, isNotEmpty);
-      expect(testBase._hasUnscopedWarning(x, 'Nothing'), isFalse);
+      expect(_hasUnscopedWarning(x, 'Nothing'), isFalse);
       expect(
         x.packageGraph.packageWarningCounter
             .hasWarning(x, PackageWarning.unresolvedDocReference, 'Nothing'),
@@ -108,31 +108,28 @@ int x = 0;
       var x = library.properties.named('x');
       expect(x.documentationAsHtml, contains('<a href='));
       // The analyzer resolves both the bare prefix and the prefixed name.
-      expect(testBase._hasUnscopedWarning(x, 'async'), isFalse);
+      expect(_hasUnscopedWarning(x, 'async'), isFalse);
     });
 
     test('test_inheritedDocumentation_warns', () async {
       var library = await testBase.bootPackageWithLibrary(
-        _UnscopedDocReferenceTest._inheritedLibrary,
+        _inheritedLibrary,
         extraFiles: [d.file('lib/other.dart', 'class Other {}')],
       );
       var bM = library.classes.named('B').instanceMethods.named('m');
       // `B.m` has no comment of its own; it shows `A.m`'s, in which the analyzer
       // could not resolve `[Other]`.
       expect(bM.documentationAsHtml, contains('<a href='));
-      expect(testBase._hasUnscopedWarning(bM, 'Other'), isTrue);
+      expect(_hasUnscopedWarning(bM, 'Other'), isTrue);
     });
   });
 }
 
-class _UnscopedDocReferenceTest extends DartdocTestBase {
-  _UnscopedDocReferenceTest() : super(libraryName: 'unscoped');
+bool _hasUnscopedWarning(Warnable warnable, String reference) =>
+    warnable.packageGraph.packageWarningCounter
+        .hasWarning(warnable, PackageWarning.unscopedDocReference, reference);
 
-  bool _hasUnscopedWarning(Warnable warnable, String reference) =>
-      warnable.packageGraph.packageWarningCounter
-          .hasWarning(warnable, PackageWarning.unscopedDocReference, reference);
-
-  static const _inheritedLibrary = '''
+const _inheritedLibrary = '''
 class A {
   /// Text [Other].
   void m() {}
@@ -143,4 +140,3 @@ class B extends A {
   void m() {}
 }
 ''';
-}

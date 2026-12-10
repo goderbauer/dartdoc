@@ -14,15 +14,32 @@ import 'src/utils.dart';
 
 void main() {
   group('OptionsTest', () {
-    late _OptionsTest testBase;
+    late DartdocTestBase testBase;
 
     setUp(() async {
-      testBase = _OptionsTest();
+      testBase = DartdocTestBase(libraryName: 'options');
       await testBase.setUp();
     });
 
+    Future<void> createPackage({
+      String? pubspec,
+      String? dartdocOptions,
+      List<d.Descriptor> libFiles = const [],
+      List<d.Descriptor> files = const [],
+    }) async {
+      testBase.packagePath = await d.createPackage(
+        _packageName,
+        pubspec: pubspec,
+        dartdocOptions: dartdocOptions,
+        libFiles: libFiles,
+        files: files,
+        resourceProvider: testBase.resourceProvider,
+      );
+      await writeDartdocResources(testBase.resourceProvider);
+    }
+
     test('test_faviconOption_copiesFaviconFile', () async {
-      await testBase.createPackage(
+      await createPackage(
         dartdocOptions: '''
 dartdoc:
   favicon: anicon.png
@@ -42,7 +59,7 @@ dartdoc:
     });
 
     test('test_headerOption_addsContentToIndexFile', () async {
-      await testBase.createPackage(
+      await createPackage(
         dartdocOptions: '''
 dartdoc:
   header: ['extras/header.html']
@@ -61,7 +78,7 @@ dartdoc:
     });
 
     test('test_footerOption_addsContentToIndexFile', () async {
-      await testBase.createPackage(
+      await createPackage(
         dartdocOptions: '''
 dartdoc:
   footer: ['extras/footer.html']
@@ -80,7 +97,7 @@ dartdoc:
     });
 
     test('test_footerTextOption_addsTextToIndexFile', () async {
-      await testBase.createPackage(
+      await createPackage(
         dartdocOptions: '''
 dartdoc:
   footerText: ['extras/footer.txt']
@@ -99,7 +116,7 @@ dartdoc:
     });
 
     test('test_excludeFooterVersionOption_doesNotDisplayVersion', () async {
-      await testBase.createPackage(
+      await createPackage(
         dartdocOptions: '''
 dartdoc:
   excludeFooterVersion: true
@@ -126,7 +143,7 @@ dartdoc:
     });
 
     test('test_includeOption_canBeSpecifiedInOptionsFile', () async {
-      await testBase.createPackage(
+      await createPackage(
         dartdocOptions: '''
 dartdoc:
   include: ["library_1", "library_2"]
@@ -153,7 +170,7 @@ class Baz {}
     });
 
     test('test_includeOption_referringToNotIncluded', () async {
-      await testBase.createPackage(
+      await createPackage(
         pubspec: '''
 name: options
 version: 0.0.1
@@ -198,7 +215,7 @@ class Foo {
     });
 
     test('test_includeCommandLineOption_overridesOptionsFileOption', () async {
-      await testBase.createPackage(
+      await createPackage(
         dartdocOptions: '''
 dartdoc:
   include: ["library_1", "library_2"]
@@ -228,7 +245,7 @@ class Baz {}
     });
 
     test('test_excludeCommandLineOption_overridesOptionsFileOption', () async {
-      await testBase.createPackage(
+      await createPackage(
         dartdocOptions: '''
 dartdoc:
   include: ["library_1", "library_2"]
@@ -255,7 +272,7 @@ class Bar {}
 
     test('test_showUndocumentedCategoriesOption_showsUndocumentedCategories',
         () async {
-      await testBase.createPackage(
+      await createPackage(
         dartdocOptions: '''
 dartdoc:
   showUndocumentedCategories: true
@@ -275,7 +292,7 @@ class Foo {}
     });
 
     test('test_categoryOrderOption_ordersCategories', () async {
-      await testBase.createPackage(
+      await createPackage(
         dartdocOptions: '''
 dartdoc:
   categories:
@@ -310,14 +327,14 @@ class C3 {}
       final packageGraph = await bootBasicPackage(
           testBase.packagePath, testBase.packageMetaProvider);
       final package = packageGraph.packages
-          .firstWhere((element) => element.name == _OptionsTest.packageName);
+          .firstWhere((element) => element.name == _packageName);
       expect(package.documentedCategoriesSorted.map((c) => c.name),
           equals(['Three', 'One', 'Two']));
     });
 
     test('test_categoriesNotIncludedInCategoryOrder_areOrderedAtTheEnd',
         () async {
-      await testBase.createPackage(
+      await createPackage(
         dartdocOptions: '''
 dartdoc:
   categories:
@@ -358,13 +375,13 @@ class C4 {}
       final packageGraph = await bootBasicPackage(
           testBase.packagePath, testBase.packageMetaProvider);
       final package = packageGraph.packages
-          .firstWhere((element) => element.name == _OptionsTest.packageName);
+          .firstWhere((element) => element.name == _packageName);
       expect(package.documentedCategoriesSorted.map((c) => c.name),
           equals(['Two', 'One', 'Four', 'Three']));
     });
 
     test('test_categoriesAreOnlyTrackedWhenUsed', () async {
-      await testBase.createPackage(
+      await createPackage(
         dartdocOptions: '''
 dartdoc:
   categories:
@@ -389,13 +406,13 @@ class C1 {}
       final packageGraph = await bootBasicPackage(
           testBase.packagePath, testBase.packageMetaProvider);
       final package = packageGraph.packages
-          .firstWhere((element) => element.name == _OptionsTest.packageName);
+          .firstWhere((element) => element.name == _packageName);
       expect(package.documentedCategoriesSorted.map((c) => c.name),
           equals(['One']));
     });
 
     test('test_emptyPackage', () async {
-      await testBase.createPackage();
+      await createPackage();
       await testBase.buildDartdoc().generateDocs();
 
       expect(testBase.outBuffer, isEmpty);
@@ -417,7 +434,7 @@ class C1 {}
     });
 
     test('test_quietOption_resultsInNoProgressOrOtherLogging', () async {
-      await testBase.createPackage(
+      await createPackage(
         libFiles: [
           d.file('library_1.dart', '''
 library library_1;
@@ -442,7 +459,7 @@ Found 1 warning and 0 errors.
 
     test('test_noGenerateDocsOption_resultsInNoLoggingAndNoGeneratedDocs',
         () async {
-      await testBase.createPackage(
+      await createPackage(
         libFiles: [
           d.file('library_1.dart', '''
 library library_1;
@@ -471,7 +488,7 @@ Found 1 warning and 0 errors.
     });
 
     test('test_jsonOption_resultsInJsonOutput', () async {
-      await testBase.createPackage(
+      await createPackage(
         libFiles: [
           d.file('library_1.dart', '''
 library library_1;
@@ -521,7 +538,7 @@ class Foo {}
     });
 
     test('test_limitFilesCreated_maxFileCountIsReached', () async {
-      await testBase.createPackage(
+      await createPackage(
         libFiles: [
           d.file('library_1.dart', '''
 library library_1;
@@ -541,7 +558,7 @@ class Foo {
     });
 
     test('test_limitFilesCreated_maxFileCountIsNotReached', () async {
-      await testBase.createPackage(
+      await createPackage(
         libFiles: [
           d.file('library_1.dart', '''
 library library_1;
@@ -558,7 +575,7 @@ class Foo {
     });
 
     test('test_limitFilesCreated_maxTotalSizeIsReached', () async {
-      await testBase.createPackage(
+      await createPackage(
         libFiles: [
           d.file('library_1.dart', '''
 library library_1;
@@ -578,7 +595,7 @@ class Foo {
     });
 
     test('test_limitFilesCreated_maxTotalSizeIsNotReached', () async {
-      await testBase.createPackage(
+      await createPackage(
         libFiles: [
           d.file('library_1.dart', '''
 library library_1;
@@ -603,25 +620,4 @@ class Foo {
   });
 }
 
-class _OptionsTest extends DartdocTestBase {
-  _OptionsTest() : super(libraryName: 'options');
-
-  static const packageName = 'test_package';
-
-  Future<void> createPackage({
-    String? pubspec,
-    String? dartdocOptions,
-    List<d.Descriptor> libFiles = const [],
-    List<d.Descriptor> files = const [],
-  }) async {
-    packagePath = await d.createPackage(
-      packageName,
-      pubspec: pubspec,
-      dartdocOptions: dartdocOptions,
-      libFiles: libFiles,
-      files: files,
-      resourceProvider: resourceProvider,
-    );
-    await writeDartdocResources(resourceProvider);
-  }
-}
+const _packageName = 'test_package';

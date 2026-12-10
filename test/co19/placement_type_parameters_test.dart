@@ -16,10 +16,10 @@ import 'co19_test_base.dart';
 
 void main() {
   group('PlacementTypeParametersTest', () {
-    late _PlacementTypeParametersTest testBase;
+    late Co19TestBase testBase;
 
     setUp(() async {
-      testBase = _PlacementTypeParametersTest();
+      testBase = Co19TestBase();
       await testBase.setUp();
     });
 
@@ -50,16 +50,16 @@ void foo</// Line 1
 ''');
       var c = library.classes.named('C');
       expect(c.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(c.typeParameters);
+      _expectNoTypeParameterDocs(c.typeParameters);
       var cM = c.instanceMethods.named('instanceMethod');
       expect(cM.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(cM.typeParameters);
+      _expectNoTypeParameterDocs(cM.typeParameters);
       var cS = c.staticMethods.named('staticMethod');
       expect(cS.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(cS.typeParameters);
+      _expectNoTypeParameterDocs(cS.typeParameters);
       var foo = library.functions.named('foo');
       expect(foo.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(foo.typeParameters);
+      _expectNoTypeParameterDocs(foo.typeParameters);
     });
 
     // Check that block-based doc comments placed inside a type parameter list of
@@ -89,16 +89,16 @@ void foo</** Line 1 */ T,
 ''');
       var c = library.classes.named('C');
       expect(c.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(c.typeParameters);
+      _expectNoTypeParameterDocs(c.typeParameters);
       var cM = c.instanceMethods.named('instanceMethod');
       expect(cM.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(cM.typeParameters);
+      _expectNoTypeParameterDocs(cM.typeParameters);
       var cS = c.staticMethods.named('staticMethod');
       expect(cS.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(cS.typeParameters);
+      _expectNoTypeParameterDocs(cS.typeParameters);
       var foo = library.functions.named('foo');
       expect(foo.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(foo.typeParameters);
+      _expectNoTypeParameterDocs(foo.typeParameters);
     });
 
     // Check that doc comments placed inside a type parameter list of a mixin are
@@ -122,13 +122,13 @@ mixin M</// Line 1
 ''');
       var mixinM = library.mixins.named('M');
       expect(mixinM.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(mixinM.typeParameters);
+      _expectNoTypeParameterDocs(mixinM.typeParameters);
       var mixinMM = mixinM.instanceMethods.named('instanceMethod');
       expect(mixinMM.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(mixinMM.typeParameters);
+      _expectNoTypeParameterDocs(mixinMM.typeParameters);
       var mixinMS = mixinM.staticMethods.named('staticMethod');
       expect(mixinMS.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(mixinMS.typeParameters);
+      _expectNoTypeParameterDocs(mixinMS.typeParameters);
     });
 
     // Check that block-based doc comments placed inside a type parameter list of
@@ -152,13 +152,13 @@ mixin M</** Line 1 */ T,
 ''');
       var mixinM = library.mixins.named('M');
       expect(mixinM.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(mixinM.typeParameters);
+      _expectNoTypeParameterDocs(mixinM.typeParameters);
       var mixinMM = mixinM.instanceMethods.named('instanceMethod');
       expect(mixinMM.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(mixinMM.typeParameters);
+      _expectNoTypeParameterDocs(mixinMM.typeParameters);
       var mixinMS = mixinM.staticMethods.named('staticMethod');
       expect(mixinMS.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(mixinMS.typeParameters);
+      _expectNoTypeParameterDocs(mixinMS.typeParameters);
     });
 
     // Check that doc comments placed inside a type parameter list of a mixin
@@ -182,13 +182,13 @@ mixin class MC</// Line 1
 ''');
       var mc = library.classes.named('MC');
       expect(mc.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(mc.typeParameters);
+      _expectNoTypeParameterDocs(mc.typeParameters);
       var mcM = mc.instanceMethods.named('instanceMethod');
       expect(mcM.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(mcM.typeParameters);
+      _expectNoTypeParameterDocs(mcM.typeParameters);
       var mcS = mc.staticMethods.named('staticMethod');
       expect(mcS.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(mcS.typeParameters);
+      _expectNoTypeParameterDocs(mcS.typeParameters);
     });
 
     // Check that block-based doc comments placed inside a type parameter list of
@@ -213,13 +213,13 @@ mixin class MC</** Line 1 */ T,
 ''');
       var mc = library.classes.named('MC');
       expect(mc.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(mc.typeParameters);
+      _expectNoTypeParameterDocs(mc.typeParameters);
       var mcM = mc.instanceMethods.named('instanceMethod');
       expect(mcM.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(mcM.typeParameters);
+      _expectNoTypeParameterDocs(mcM.typeParameters);
       var mcS = mc.staticMethods.named('staticMethod');
       expect(mcS.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(mcS.typeParameters);
+      _expectNoTypeParameterDocs(mcS.typeParameters);
     });
 
     // Check that doc comments placed inside a type parameter list of an enum are
@@ -245,13 +245,13 @@ enum E</// Line 1
 ''');
       var e = library.enums.named('E');
       expect(e.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(e.typeParameters);
+      _expectNoTypeParameterDocs(e.typeParameters);
       var eM = e.instanceMethods.named('instanceMethod');
       expect(eM.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(eM.typeParameters);
+      _expectNoTypeParameterDocs(eM.typeParameters);
       var eS = e.staticMethods.named('staticMethod');
       expect(eS.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(eS.typeParameters);
+      _expectNoTypeParameterDocs(eS.typeParameters);
     });
 
     // Check that block-based doc comments placed inside a type parameter list of
@@ -277,13 +277,13 @@ enum E</** Line 1 */ T,
 ''');
       var e = library.enums.named('E');
       expect(e.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(e.typeParameters);
+      _expectNoTypeParameterDocs(e.typeParameters);
       var eM = e.instanceMethods.named('instanceMethod');
       expect(eM.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(eM.typeParameters);
+      _expectNoTypeParameterDocs(eM.typeParameters);
       var eS = e.staticMethods.named('staticMethod');
       expect(eS.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(eS.typeParameters);
+      _expectNoTypeParameterDocs(eS.typeParameters);
     });
 
     // Check that doc comments placed inside a type parameter list of an
@@ -308,13 +308,13 @@ extension Ext</// Line 1
 ''');
       var ext = library.extensions.named('Ext');
       expect(ext.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(ext.typeParameters);
+      _expectNoTypeParameterDocs(ext.typeParameters);
       var extM = ext.instanceMethods.named('instanceMethod');
       expect(extM.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(extM.typeParameters);
+      _expectNoTypeParameterDocs(extM.typeParameters);
       var extS = ext.staticMethods.named('staticMethod');
       expect(extS.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(extS.typeParameters);
+      _expectNoTypeParameterDocs(extS.typeParameters);
     });
 
     // Check that block-based doc comments placed inside a type parameter list of
@@ -339,13 +339,13 @@ extension Ext</** Line 1 */ T,
 ''');
       var ext = library.extensions.named('Ext');
       expect(ext.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(ext.typeParameters);
+      _expectNoTypeParameterDocs(ext.typeParameters);
       var extM = ext.instanceMethods.named('instanceMethod');
       expect(extM.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(extM.typeParameters);
+      _expectNoTypeParameterDocs(extM.typeParameters);
       var extS = ext.staticMethods.named('staticMethod');
       expect(extS.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(extS.typeParameters);
+      _expectNoTypeParameterDocs(extS.typeParameters);
     });
 
     // Check that doc comments placed inside a type parameter list of an
@@ -370,13 +370,13 @@ extension type ET</// Line 1
 ''');
       var et = library.extensionTypes.named('ET');
       expect(et.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(et.typeParameters);
+      _expectNoTypeParameterDocs(et.typeParameters);
       var etM = et.instanceMethods.named('instanceMethod');
       expect(etM.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(etM.typeParameters);
+      _expectNoTypeParameterDocs(etM.typeParameters);
       var etS = et.staticMethods.named('staticMethod');
       expect(etS.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(etS.typeParameters);
+      _expectNoTypeParameterDocs(etS.typeParameters);
     });
 
     // Check that block-based doc comments placed inside a type parameter list of
@@ -401,13 +401,13 @@ extension type ET</** Line 1 */ T,
 ''');
       var et = library.extensionTypes.named('ET');
       expect(et.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(et.typeParameters);
+      _expectNoTypeParameterDocs(et.typeParameters);
       var etM = et.instanceMethods.named('instanceMethod');
       expect(etM.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(etM.typeParameters);
+      _expectNoTypeParameterDocs(etM.typeParameters);
       var etS = et.staticMethods.named('staticMethod');
       expect(etS.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(etS.typeParameters);
+      _expectNoTypeParameterDocs(etS.typeParameters);
     });
 
     // Check that doc comments placed inside a type parameter list of a typedef
@@ -421,7 +421,7 @@ typedef F</// Line 1
 ''');
       var f = library.typedefs.named('F');
       expect(f.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(f.typeParameters);
+      _expectNoTypeParameterDocs(f.typeParameters);
     });
 
     // Check that block-based doc comments placed inside a type parameter list of
@@ -435,7 +435,7 @@ typedef F</** Line 1 */ T,
 ''');
       var f = library.typedefs.named('F');
       expect(f.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(f.typeParameters);
+      _expectNoTypeParameterDocs(f.typeParameters);
     });
 
     // Check that doc comments placed inside a type parameter list of an
@@ -454,7 +454,7 @@ typedef void G</// Line 1
 ''');
       var g = library.typedefs.named('G');
       expect(g.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(g.typeParameters);
+      _expectNoTypeParameterDocs(g.typeParameters);
     });
 
     // Check that block-based doc comments placed inside a type parameter list of
@@ -473,17 +473,15 @@ typedef void G</** Line 1 */ T,
 ''');
       var g = library.typedefs.named('G');
       expect(g.documentation, isEmpty);
-      testBase.expectNoTypeParameterDocs(g.typeParameters);
+      _expectNoTypeParameterDocs(g.typeParameters);
     });
   });
 }
 
-class _PlacementTypeParametersTest extends Co19TestBase {
-  /// Checks that none of the [typeParameters] has documentation.
-  void expectNoTypeParameterDocs(List<TypeParameter> typeParameters) {
-    expect(typeParameters, hasLength(2));
-    for (var t in typeParameters) {
-      expect(t.documentation, isEmpty);
-    }
+/// Checks that none of the [typeParameters] has documentation.
+void _expectNoTypeParameterDocs(List<TypeParameter> typeParameters) {
+  expect(typeParameters, hasLength(2));
+  for (var t in typeParameters) {
+    expect(t.documentation, isEmpty);
   }
 }

@@ -22,11 +22,13 @@ void main() {
   // reference `[MC]` in a doc comment is resolved to the mixin class `MC` and
   // rendered as a link to the documentation page of the mixin class.
   group('ReferenceableMixinClassesTest', () {
-    late _ReferenceableMixinClassesTest testBase;
+    late Co19TestBase testBase;
+    late String linkToMC;
 
     setUp(() async {
-      testBase = _ReferenceableMixinClassesTest();
+      testBase = Co19TestBase();
       await testBase.setUp();
+      linkToMC = '<a href="${testBase.linkPrefix}/MC-class.html">MC</a>';
     });
 
     // Check that a mixin class can be referenced from its own doc comment.
@@ -36,7 +38,7 @@ void main() {
 mixin class MC {}
 ''');
       expect(library.classes.named('MC').documentationAsHtml,
-          '<p>Reference to ${testBase._linkToMC}.</p>');
+          '<p>Reference to $linkToMC.</p>');
     });
 
     // Check that mixin classes with class modifiers can be referenced.
@@ -67,7 +69,7 @@ mixin class MC<T extends num, R> {}
 void f() {}
 ''');
       expect(library.functions.named('f').documentationAsHtml,
-          '<p>Reference to ${testBase._linkToMC}.</p>');
+          '<p>Reference to $linkToMC.</p>');
     });
 
     // Check that a mixin class declared in the `dart:core` library can be
@@ -83,8 +85,4 @@ void f() {}
           '<a href="${testBase.dartCoreUrlPrefix}/Iterable-class.html">Iterable</a>.</p>');
     });
   });
-}
-
-class _ReferenceableMixinClassesTest extends Co19TestBase {
-  String get _linkToMC => '<a href="$linkPrefix/MC-class.html">MC</a>';
 }

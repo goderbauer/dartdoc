@@ -9,7 +9,10 @@ import 'src/test_descriptor_utils.dart' as d;
 
 void main() {
   group('Experiment flags', () {
-    final testBase = _ExperimentsTest();
+    final testBase = DartdocTestBase(
+      libraryName: 'experiments_test',
+      experiments: const [],
+    );
 
     setUpAll(() async {
       await testBase.setUp();
@@ -107,9 +110,4 @@ analyzer:
           library.element.featureSet.isEnabled(Feature.augmentations), isFalse);
     });
   });
-}
-
-class _ExperimentsTest extends DartdocTestBase {
-  _ExperimentsTest()
-      : super(libraryName: 'experiments_test', experiments: const []);
 }

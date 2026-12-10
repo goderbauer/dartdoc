@@ -168,15 +168,48 @@ class C {}
     });
   });
   group('LibrariesInAdditionalPackageTest', () {
-    late _LibrariesInAdditionalPackageTest testBase;
+    late DartdocTestBase testBase;
 
     setUp(() async {
-      testBase = _LibrariesInAdditionalPackageTest();
+      testBase = DartdocTestBase(
+        libraryName: 'libraries',
+        pubDependencyPaths: const {'two': './vendor/two'},
+      );
       await testBase.setUp();
     });
 
+    // Boots up a package with an additional dependency package inside.
+    //
+    // This emulates the Flutter SDK layout (or the fake layout created by
+    // Flutter's `create_api_docs.dart` script), so that we have libraries whose
+    // `dirName` contains long text based on the package URI, something like
+    // 'package-two_lib2'.
+    Future<PackageGraph> bootPackageWithInnerPackageLibrary(
+      d.FileDescriptor libraryFile,
+    ) {
+      return testBase.bootPackageFromFiles(
+        [
+          d.file('lib/lib1.dart', "import 'package:two/lib2.dart';"),
+          d.dir(
+            ResourceProviderExtension(testBase.resourceProvider)
+                .convertPath('vendor/two'),
+            [
+              d.file('pubspec.yaml', '''
+name: two
+version: 0.0.1
+'''),
+              libraryFile,
+            ],
+          ),
+        ],
+        additionalArguments: [
+          '--auto-include-dependencies',
+        ],
+      );
+    }
+
     test('test_dependencyPackageLibrary_noLibraryDirective', () async {
-      var graph = await testBase.bootPackageWithInnerPackageLibrary(
+      var graph = await bootPackageWithInnerPackageLibrary(
           d.file('lib/lib2.dart', '// No content.'));
       var library = graph.libraries.named('lib2');
 
@@ -190,7 +223,7 @@ class C {}
     });
 
     test('test_dependencyPackageLibrary_unnamedLibraryDirective', () async {
-      var graph = await testBase.bootPackageWithInnerPackageLibrary(
+      var graph = await bootPackageWithInnerPackageLibrary(
           d.file('lib/lib2.dart', 'library;'));
       var library = graph.libraries.named('lib2');
 
@@ -204,7 +237,7 @@ class C {}
     });
 
     test('test_dependencyPackageLibrary_namedLibraryDirective', () async {
-      var graph = await testBase.bootPackageWithInnerPackageLibrary(
+      var graph = await bootPackageWithInnerPackageLibrary(
           d.file('lib/lib2.dart', 'library lib2;'));
       var library = graph.libraries.named('lib2');
 
@@ -352,41 +385,4 @@ A doc comment.
     expect(dartAsyncLib.dirName, 'dart-async');
     expect(dartAsyncLib.href, '${htmlBasePlaceholder}dart-async/');
   });
-}
-
-class _LibrariesInAdditionalPackageTest extends DartdocTestBase {
-  _LibrariesInAdditionalPackageTest()
-      : super(
-          libraryName: 'libraries',
-          pubDependencyPaths: const {'two': './vendor/two'},
-        );
-
-  /// Boots up a package with an additional dependency package inside.
-  ///
-  /// This emulates the Flutter SDK layout (or the fake layout created by
-  /// Flutter's `create_api_docs.dart` script), so that we have libraries whose
-  /// `dirName` contains long text based on the package URI, something like
-  /// 'package-two_lib2'.
-  Future<PackageGraph> bootPackageWithInnerPackageLibrary(
-    d.FileDescriptor libraryFile,
-  ) {
-    return bootPackageFromFiles(
-      [
-        d.file('lib/lib1.dart', "import 'package:two/lib2.dart';"),
-        d.dir(
-          ResourceProviderExtension(resourceProvider).convertPath('vendor/two'),
-          [
-            d.file('pubspec.yaml', '''
-name: two
-version: 0.0.1
-'''),
-            libraryFile,
-          ],
-        ),
-      ],
-      additionalArguments: [
-        '--auto-include-dependencies',
-      ],
-    );
-  }
 }
